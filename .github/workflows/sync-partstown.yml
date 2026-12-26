@@ -1,9 +1,7 @@
 name: Trial sync Parts Town page 1 to Google Sheets
 
 on:
-  # Asia/Bangkok 09:15. Set ENABLE_CRON=true to run scheduled jobs.
-  schedule:
-    - cron: "15 2 * * *"
+  # cron-job.org dispatches on main, Asia/Bangkok 09:15.
   workflow_dispatch:
 permissions:
   contents: read
@@ -14,11 +12,13 @@ concurrency:
 
 jobs:
   sync:
-    if: github.event_name == 'workflow_dispatch' || vars.ENABLE_CRON == 'true'
+    if: github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -32,7 +32,12 @@ jobs:
         env:
           GOOGLE_SHEET_ID: ${{ secrets.GOOGLE_SHEET_ID }}
           GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
-        run: python google_sheets_sync.py
+        run: |
+          if ! python google_sheets_sync.py >/dev/null 2>&1; then
+            echo "::error::Sync failed. Check credentials, source availability and destination access."
+            exit 1
+          fi
+          echo "Sync command completed."
       - name: Note account-specific pricing limitation
         run: |
           echo "This trial sync is limited to the first 24 Bakers Pride products from the public product sitemap. My Price and signed-in stock data are not fetched because the GitHub runner has no Parts Town browser session." >> "$GITHUB_STEP_SUMMARY"
