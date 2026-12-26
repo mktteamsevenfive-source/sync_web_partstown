@@ -1,0 +1,24 @@
+# Dependencies & Python Cache
+__pycache__/
+*.pyc
+
+# Data & Output files
+*.db
+*.json
+*.csv
+exports/
+.partstown-profile/
+.partstown-cdp-profile/
+_temp_*
+
+# Test scripts (ไม่เอาขึ้น GitHub)
+scrape_apple_*.py
+test_apple_*.py
+
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+sync-rocket-*.json
+.chatcone_token
